@@ -10,16 +10,36 @@ import SwiftUI
 
 struct K {
     // MARK: - Supabase Configuration
-    // IMPORTANT: Replace these with your own Supabase credentials
-    // Get your credentials from: https://app.supabase.com
+    // IMPORTANT: API keys must be configured in Info.plist or Xcode build settings
+    // Never hardcode API keys in source code!
+    // 
+    // Setup Instructions:
+    // 1. Add to Info.plist:
+    //    <key>SUPABASE_URL</key>
+    //    <string>https://your-project.supabase.co</string>
+    //    <key>SUPABASE_ANON_KEY</key>
+    //    <string>your-anon-key-here</string>
+    //
+    // 2. Or use Xcode Build Settings:
+    //    Add user-defined settings: SUPABASE_URL and SUPABASE_ANON_KEY
+    //
+    // See SETUP.md for detailed instructions
     struct Supabase {
-        static let url = Bundle.main.object(forInfoDictionaryKey: "SUPABASE_URL") as? String ?? "YOUR_SUPABASE_URL_HERE"
-        static let anonKey = Bundle.main.object(forInfoDictionaryKey: "SUPABASE_ANON_KEY") as? String ?? "YOUR_SUPABASE_ANON_KEY_HERE"
+        static var url: String {
+            guard let url = Bundle.main.object(forInfoDictionaryKey: "SUPABASE_URL") as? String,
+                  !url.isEmpty else {
+                fatalError("SUPABASE_URL is not configured. Please add it to Info.plist or Build Settings. See SETUP.md for instructions.")
+            }
+            return url
+        }
         
-        // Alternative: Use environment variables
-        // Add these to your Info.plist or use Xcode build settings:
-        // SUPABASE_URL = $(SUPABASE_URL)
-        // SUPABASE_ANON_KEY = $(SUPABASE_ANON_KEY)
+        static var anonKey: String {
+            guard let key = Bundle.main.object(forInfoDictionaryKey: "SUPABASE_ANON_KEY") as? String,
+                  !key.isEmpty else {
+                fatalError("SUPABASE_ANON_KEY is not configured. Please add it to Info.plist or Build Settings. See SETUP.md for instructions.")
+            }
+            return key
+        }
     }
     
     // MARK: - Animation Constants
@@ -68,8 +88,11 @@ struct K {
     }
     
     // MARK: - API Keys
+    // Exchange Rate API key - optional, only needed for currency conversion
     struct API {
-        static let exchangeRateAPIKey = "YOUR_EXCHANGE_RATE_API_KEY"
+        static var exchangeRateAPIKey: String? {
+            return Bundle.main.object(forInfoDictionaryKey: "EXCHANGE_RATE_API_KEY") as? String
+        }
     }
     
     // MARK: - App Configuration
